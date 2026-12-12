@@ -2,6 +2,23 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] - 2026-12-12
+
+This is the first npm release of the 0.2.0 changes below. The v0.2.0 tag never reached npm, because the stored npm token had expired.
+
+### Changed
+
+- Releases publish through npm trusted publishing (GitHub OIDC) with provenance, so no npm token is stored in the repository. A re-run skips a version that is already on npm.
+
+### Included from 0.2.0
+
+- **Get Stations Along Route** now works: the route geometry is sent as GeoJSON instead of a string.
+- Malformed route coordinates stop the node instead of planning a route to the wrong place; geocode bias values of 0 are sent.
+- **Pumperly Trigger** fires on the first real update and only for newer data; **Fetch Test Event** returns sample data.
+- The node passes the n8n community-package scanner and can be used as an AI Agent tool.
+- Area and route searches output `truncated` when the server cut the result at its cap.
+- **Get Nearest** returns up to 50 stations by default (was 5).
+
 ## [0.2.0] - 2026-12-12
 
 ### Fixed
