@@ -1,4 +1,5 @@
 import type { INodeType, INodeTypeDescription } from 'n8n-workflow';
+import { setRouteGeometry } from './GenericFunctions';
 
 const fuelTypeOptions = [
 	{ name: 'E5 (Gasoline 95)', value: 'E5' },
@@ -307,14 +308,14 @@ export class Pumperly implements INodeType {
 				type: 'json',
 				required: true,
 				default: '{"type":"LineString","coordinates":[[-3.7038,40.4168],[-3.0,39.5],[2.1734,41.3851]]}',
-				description: 'GeoJSON LineString geometry of the route (from the Calculate Route operation)',
+				description:
+					'GeoJSON LineString geometry of the route, e.g. {{ $json.routes[0].geometry }} from the Calculate operation',
 				displayOptions: {
 					show: { resource: ['route'], operation: ['getStationsAlongRoute'] },
 				},
 				routing: {
 					send: {
-						type: 'body',
-						property: 'geometry',
+						preSend: [setRouteGeometry],
 					},
 				},
 			},
