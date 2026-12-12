@@ -1,4 +1,10 @@
-import type { IDataObject, IExecuteSingleFunctions, IHttpRequestOptions, INode } from 'n8n-workflow';
+import type {
+	IDataObject,
+	IExecuteSingleFunctions,
+	IHttpRequestOptions,
+	INode,
+	INodeExecutionData,
+} from 'n8n-workflow';
 import { NodeOperationError } from 'n8n-workflow';
 
 function bodyOf(requestOptions: IHttpRequestOptions): IDataObject {
@@ -97,4 +103,20 @@ export async function setGeocodeBias(
 	}
 	requestOptions.qs = { ...(requestOptions.qs ?? {}), lat, lon };
 	return requestOptions;
+}
+
+/**
+ * Area and route searches stop at a server cap (20,000 stations by area, 5,000 along a
+ * route). The server marks a cut-off result with `truncated: true`; this makes the flag
+ * always present so a workflow can branch on it. Older servers never send it, so false
+ * there only means "not reported".
+ */
+export async function setTruncatedFlag(
+	this: IExecuteSingleFunctions,
+	items: INodeExecutionData[],
+): Promise<INodeExecutionData[]> {
+	return items.map((item) => ({
+		...item,
+		json: { ...item.json, truncated: item.json.truncated === true },
+	}));
 }
