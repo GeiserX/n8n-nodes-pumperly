@@ -9,11 +9,13 @@ import {
 	setRouteGeometry,
 } from '../nodes/Pumperly/GenericFunctions';
 
+const NODE = { name: 'Pumperly', type: 'pumperly', typeVersion: 1, parameters: {} } as any;
+
 function singleContext(params: Record<string, unknown>) {
 	return {
 		getNodeParameter: (name: string, fallback?: unknown) =>
 			name in params ? params[name] : fallback,
-		getNode: () => ({ name: 'Pumperly', type: 'pumperly', typeVersion: 1, parameters: {} }),
+		getNode: () => NODE,
 	} as any;
 }
 
@@ -67,21 +69,21 @@ describe('Route geometry', () => {
 
 describe('Route coordinates', () => {
 	it('parses lon,lat pairs, with spaces and signs', () => {
-		expect(parseLonLat(' -3.7038 , 40.4168 ', 'Origin')).toEqual([-3.7038, 40.4168]);
-		expect(parseLonLat('0,0', 'Origin')).toEqual([0, 0]);
-		expect(parseLonLat('+.5,1e1', 'Origin')).toEqual([0.5, 10]);
+		expect(parseLonLat(NODE, ' -3.7038 , 40.4168 ', 'Origin')).toEqual([-3.7038, 40.4168]);
+		expect(parseLonLat(NODE, '0,0', 'Origin')).toEqual([0, 0]);
+		expect(parseLonLat(NODE, '+.5,1e1', 'Origin')).toEqual([0.5, 10]);
 	});
 
 	it.each(['1,', ',1', '1', '1,2,3', 'a,b', '', '1;2', 'Infinity,1'])(
 		'rejects malformed pair %j',
 		(raw) => {
-			expect(() => parseLonLat(raw, 'Origin')).toThrow(/Origin/);
+			expect(() => parseLonLat(NODE, raw, 'Origin')).toThrow(/Origin/);
 		},
 	);
 
 	it('rejects out-of-range values', () => {
-		expect(() => parseLonLat('181,0', 'Origin')).toThrow(/longitude/);
-		expect(() => parseLonLat('0,-91', 'Origin')).toThrow(/latitude/);
+		expect(() => parseLonLat(NODE, '181,0', 'Origin')).toThrow(/longitude/);
+		expect(() => parseLonLat(NODE, '0,-91', 'Origin')).toThrow(/latitude/);
 	});
 
 	it('builds origin, destination and waypoints', async () => {

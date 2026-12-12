@@ -14,7 +14,7 @@ function createMockContext(
 		getCredentials: vi.fn().mockResolvedValue({ url: 'http://localhost' }),
 		getNode: () => ({ name: 'PumperlyTrigger' }),
 		helpers: {
-			httpRequest: vi.fn().mockResolvedValue(httpResponse),
+			httpRequestWithAuthentication: vi.fn().mockResolvedValue(httpResponse),
 		},
 	};
 }

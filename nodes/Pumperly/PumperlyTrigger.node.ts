@@ -4,7 +4,7 @@ import type {
 	INodeTypeDescription,
 	INodeExecutionData,
 } from 'n8n-workflow';
-import { NodeApiError } from 'n8n-workflow';
+import { NodeApiError, NodeConnectionTypes } from 'n8n-workflow';
 
 interface CountryStats {
 	code: string;
@@ -63,7 +63,7 @@ export class PumperlyTrigger implements INodeType {
 		},
 		polling: true,
 		inputs: [],
-		outputs: ['main'],
+		outputs: [NodeConnectionTypes.Main],
 		credentials: [
 			{
 				name: 'pumperlyApi',
@@ -91,7 +91,7 @@ export class PumperlyTrigger implements INodeType {
 			.map((c) => c.trim().toUpperCase())
 			.filter(Boolean);
 
-		const response = await this.helpers.httpRequest({
+		const response = await this.helpers.httpRequestWithAuthentication.call(this, 'pumperlyApi', {
 			method: 'GET',
 			url: `${baseUrl}/api/stats`,
 			json: true,

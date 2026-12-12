@@ -1,14 +1,10 @@
-import type {
-	IAuthenticateGeneric,
-	ICredentialTestRequest,
-	ICredentialType,
-	INodeProperties,
-} from 'n8n-workflow';
+import type { Icon, ICredentialTestRequest, ICredentialType, INodeProperties } from 'n8n-workflow';
 
 export class PumperlyApi implements ICredentialType {
 	name = 'pumperlyApi';
 	displayName = 'Pumperly API';
 	documentationUrl = 'https://github.com/GeiserX/n8n-nodes-pumperly';
+	icon: Icon = 'file:../nodes/Pumperly/pumperly.svg';
 
 	properties: INodeProperties[] = [
 		{
@@ -22,13 +18,8 @@ export class PumperlyApi implements ICredentialType {
 		},
 	];
 
-	// No authentication needed — public API, but we use GenericAuth
-	// with an empty header so n8n wires up the credential correctly.
-	authenticate: IAuthenticateGeneric = {
-		type: 'generic',
-		properties: {},
-	};
-
+	// The Pumperly API is public: the credential only stores the instance URL,
+	// so it defines no authenticate block.
 	test: ICredentialTestRequest = {
 		request: {
 			baseURL: '={{$credentials.url}}',

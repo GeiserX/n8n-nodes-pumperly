@@ -20,7 +20,13 @@ describe('Pumperly Node', () => {
 		const options = (resourceProp as any).options;
 		expect(options).toHaveLength(6);
 		const values = options.map((o: any) => o.value);
-		expect(values).toEqual(['station', 'route', 'stats', 'config', 'exchangeRate', 'geocode']);
+		expect(values).toEqual(['config', 'exchangeRate', 'geocode', 'route', 'station', 'stats']);
+	});
+
+	it('is usable as an AI Agent tool with main connections', () => {
+		expect(desc.usableAsTool).toBe(true);
+		expect(desc.inputs).toEqual(['main']);
+		expect(desc.outputs).toEqual(['main']);
 	});
 
 	describe('Station - Get by Area', () => {

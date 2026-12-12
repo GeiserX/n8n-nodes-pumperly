@@ -24,10 +24,12 @@ describe('PumperlyApi Credentials', () => {
 		expect(urlProp!.required).toBe(true);
 	});
 
-	it('uses generic authentication with empty properties', () => {
-		expect(creds.authenticate).toBeDefined();
-		expect(creds.authenticate.type).toBe('generic');
-		expect((creds.authenticate as any).properties).toEqual({});
+	it('defines no authenticate block, since the API is public', () => {
+		expect(creds.authenticate).toBeUndefined();
+	});
+
+	it('has an icon', () => {
+		expect(creds.icon).toBe('file:../nodes/Pumperly/pumperly.svg');
 	});
 
 	it('has credential test request to /api/config', () => {
