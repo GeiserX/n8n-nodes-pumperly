@@ -5,8 +5,10 @@ function createMockContext(
 	params: Record<string, any>,
 	staticData: Record<string, any>,
 	httpResponse: any,
+	mode = 'trigger',
 ) {
 	return {
+		getMode: () => mode,
 		getNodeParameter: (name: string) => params[name] ?? '',
 		getWorkflowStaticData: () => staticData,
 		getCredentials: vi.fn().mockResolvedValue({ url: 'http://localhost' }),
@@ -165,5 +167,124 @@ describe('PumperlyTrigger Node', () => {
 		const result = await trigger.poll.call(ctx as any);
 
 		expect(result).toBeNull();
+	});
+
+	const country = (code: string, lastUpdate: string | null, prices = 250) => ({
+		code,
+		name: code,
+		stations: 50,
+		prices,
+		lastUpdate,
+	});
+
+	it('emits the first real update after an all-null baseline', async () => {
+		const staticData: Record<string, any> = {};
+		const first = createMockContext({ countryFilter: '' }, staticData, {
+			countries: [country('ES', null)],
+		});
+		expect(await trigger.poll.call(first as any)).toBeNull();
+		expect(staticData.seeded).toBe(true);
+
+		const second = createMockContext({ countryFilter: '' }, staticData, {
+			countries: [country('ES', '2026-04-01T10:00:00Z')],
+		});
+		const result = await trigger.poll.call(second as any);
+		expect(result![0]).toHaveLength(1);
+		expect(result![0][0].json).toMatchObject({
+			country: 'ES',
+			lastUpdate: '2026-04-01T10:00:00Z',
+			previousUpdate: null,
+		});
+	});
+
+	it('treats an empty lastTimestamps from an older version as seeded', async () => {
+		const staticData: Record<string, any> = { lastTimestamps: {} };
+		const ctx = createMockContext({ countryFilter: '' }, staticData, {
+			countries: [country('ES', '2026-04-01T10:00:00Z')],
+		});
+		const result = await trigger.poll.call(ctx as any);
+		expect(result![0][0].json.country).toBe('ES');
+	});
+
+	it('does not emit or go back in time on an older snapshot', async () => {
+		const staticData: Record<string, any> = {
+			seeded: true,
+			lastTimestamps: { ES: '2026-04-01T11:00:00Z' },
+		};
+		const ctx = createMockContext({ countryFilter: '' }, staticData, {
+			countries: [country('ES', '2026-04-01T10:00:00Z')],
+		});
+		expect(await trigger.poll.call(ctx as any)).toBeNull();
+		expect(staticData.lastTimestamps.ES).toBe('2026-04-01T11:00:00Z');
+	});
+
+	it('compares instants, not strings', async () => {
+		const staticData: Record<string, any> = {
+			seeded: true,
+			lastTimestamps: { ES: '2026-04-01T10:00:00Z' },
+		};
+		const ctx = createMockContext({ countryFilter: '' }, staticData, {
+			countries: [country('ES', '2026-04-01T10:00:00.000Z')],
+		});
+		expect(await trigger.poll.call(ctx as any)).toBeNull();
+	});
+
+	it('does not replay a country when it is added to the filter later', async () => {
+		const staticData: Record<string, any> = {};
+		const response = {
+			countries: [country('ES', '2026-04-01T10:00:00Z'), country('DE', '2026-04-01T09:00:00Z')],
+		};
+		await trigger.poll.call(createMockContext({ countryFilter: 'ES' }, staticData, response) as any);
+		const result = await trigger.poll.call(
+			createMockContext({ countryFilter: 'ES,DE' }, staticData, response) as any,
+		);
+		expect(result).toBeNull();
+	});
+
+	it.each([
+		['a null entry', null],
+		['a missing code', { name: 'Spain', lastUpdate: null }],
+		['a non-date lastUpdate', { code: 'ES', lastUpdate: 'yesterday' }],
+		['a numeric lastUpdate', { code: 'ES', lastUpdate: 1 }],
+	])('rejects a payload with %s', async (_label, entry) => {
+		const ctx = createMockContext({ countryFilter: '' }, {}, { countries: [entry] });
+		await expect(trigger.poll.call(ctx as any)).rejects.toThrow(/index 0/);
+	});
+
+	it('rejects countries that is not an array', async () => {
+		const ctx = createMockContext({ countryFilter: '' }, {}, { countries: {} });
+		await expect(trigger.poll.call(ctx as any)).rejects.toThrow(/Invalid response/);
+	});
+
+	it('manual mode returns the latest watched update without touching state', async () => {
+		const staticData: Record<string, any> = {};
+		const ctx = createMockContext(
+			{ countryFilter: 'ES,DE' },
+			staticData,
+			{
+				countries: [
+					country('ES', '2026-04-01T10:00:00Z'),
+					country('DE', '2026-04-01T12:00:00Z'),
+					country('FR', '2026-04-01T13:00:00Z'),
+					country('PT', null),
+				],
+			},
+			'manual',
+		);
+		const result = await trigger.poll.call(ctx as any);
+		expect(result).toHaveLength(1);
+		expect(result![0]).toHaveLength(1);
+		expect(result![0][0].json).toMatchObject({ country: 'DE', previousUpdate: null });
+		expect(staticData).toEqual({});
+	});
+
+	it('manual mode returns null when no watched country has data', async () => {
+		const ctx = createMockContext(
+			{ countryFilter: '' },
+			{},
+			{ countries: [country('PT', null)] },
+			'manual',
+		);
+		expect(await trigger.poll.call(ctx as any)).toBeNull();
 	});
 });
