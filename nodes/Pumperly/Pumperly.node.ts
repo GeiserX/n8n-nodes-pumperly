@@ -1,5 +1,5 @@
 import type { INodeType, INodeTypeDescription } from 'n8n-workflow';
-import { setRouteGeometry } from './GenericFunctions';
+import { setGeocodeBias, setRouteEndpoints, setRouteGeometry } from './GenericFunctions';
 
 const fuelTypeOptions = [
 	{ name: 'E5 (Gasoline 95)', value: 'E5' },
@@ -257,9 +257,7 @@ export class Pumperly implements INodeType {
 				},
 				routing: {
 					send: {
-						type: 'body',
-						property: 'origin',
-						value: '={{ $parameter["origin"].split(",").map(Number) }}',
+						preSend: [setRouteEndpoints],
 					},
 				},
 			},
@@ -274,13 +272,6 @@ export class Pumperly implements INodeType {
 				displayOptions: {
 					show: { resource: ['route'], operation: ['calculate'] },
 				},
-				routing: {
-					send: {
-						type: 'body',
-						property: 'destination',
-						value: '={{ $parameter["destination"].split(",").map(Number) }}',
-					},
-				},
 			},
 			{
 				displayName: 'Waypoints',
@@ -291,13 +282,6 @@ export class Pumperly implements INodeType {
 				description: 'Optional waypoints as semicolon-separated lon,lat pairs (max 5)',
 				displayOptions: {
 					show: { resource: ['route'], operation: ['calculate'] },
-				},
-				routing: {
-					send: {
-						type: 'body',
-						property: 'waypoints',
-						value: '={{ $parameter["waypoints"] ? $parameter["waypoints"].split(";").map(p => p.split(",").map(Number)) : undefined }}',
-					},
 				},
 			},
 
@@ -472,15 +456,14 @@ export class Pumperly implements INodeType {
 				type: 'number',
 				default: 0,
 				typeOptions: { numberPrecision: 6 },
-				description: 'Optional latitude to bias results towards',
+				description:
+					'Optional latitude to bias results towards. Leave both bias values at 0 for no bias.',
 				displayOptions: {
 					show: { resource: ['geocode'], operation: ['search'] },
 				},
 				routing: {
 					send: {
-						type: 'query',
-						property: 'lat',
-						value: '={{ $parameter["biasLat"] || undefined }}',
+						preSend: [setGeocodeBias],
 					},
 				},
 			},
@@ -490,16 +473,10 @@ export class Pumperly implements INodeType {
 				type: 'number',
 				default: 0,
 				typeOptions: { numberPrecision: 6 },
-				description: 'Optional longitude to bias results towards',
+				description:
+					'Optional longitude to bias results towards. Leave both bias values at 0 for no bias.',
 				displayOptions: {
 					show: { resource: ['geocode'], operation: ['search'] },
-				},
-				routing: {
-					send: {
-						type: 'query',
-						property: 'lon',
-						value: '={{ $parameter["biasLon"] || undefined }}',
-					},
 				},
 			},
 		],
