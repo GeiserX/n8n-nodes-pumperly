@@ -37,6 +37,31 @@ Works with the public instance at `https://pumperly.com` or any self-hosted Pump
 ### Trigger
 - **Price Data Updated** — Polls for updated price data and triggers when a country's data has been refreshed. Supports optional country code filtering.
 
+## Usage examples
+
+### Cheapest diesel near a point
+
+1. Add **Pumperly** and pick **Station → Get Nearest**.
+2. Set **Latitude** `40.4168`, **Longitude** `-3.7038`, **Radius (Km)** `5`, **Fuel Type** `B7 (Diesel)`.
+3. The output is a GeoJSON FeatureCollection. Each `features[].properties` holds the station name, `price`, `currency` and `distanceKm`.
+
+### Stations along a drive
+
+1. **Route → Calculate** with **Origin** `-3.7038,40.4168` and **Destination** `2.1734,41.3851` (`lon,lat`).
+2. Add a second Pumperly node with **Route → Get Stations Along Route**.
+3. Set **Route Geometry** to the expression `{{ $json.routes[0].geometry }}` and pick a fuel type.
+4. Stations come back ordered along the route (`properties.routeFraction` from 0 at the start to 1 at the end).
+
+### Alert when prices refresh
+
+1. Add **Pumperly Trigger** and set **Country Filter** to `ES,PT`.
+2. Connect a Slack, email or Telegram node. The trigger fires once per country each time its price data gets newer.
+3. **Fetch Test Event** returns the latest update so you can map fields before you activate the workflow.
+
+### Use it as an AI Agent tool
+
+The Pumperly node can be attached as a tool to the n8n **AI Agent** node, so the agent can look up stations and prices on its own.
+
 ## Credentials
 
 This node connects to the Pumperly public API which requires no authentication. The credential only stores the instance URL:
@@ -86,4 +111,4 @@ This node connects to the Pumperly public API which requires no authentication. 
 
 ## License
 
-[GPL-3.0](LICENSE)
+[MIT](LICENSE)

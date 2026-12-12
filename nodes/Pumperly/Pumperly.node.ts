@@ -1,4 +1,5 @@
 import type { INodeType, INodeTypeDescription } from 'n8n-workflow';
+import { NodeConnectionTypes } from 'n8n-workflow';
 import { setGeocodeBias, setRouteEndpoints, setRouteGeometry } from './GenericFunctions';
 
 const fuelTypeOptions = [
@@ -32,8 +33,9 @@ export class Pumperly implements INodeType {
 		defaults: {
 			name: 'Pumperly',
 		},
-		inputs: ['main'],
-		outputs: ['main'],
+		usableAsTool: true,
+		inputs: [NodeConnectionTypes.Main],
+		outputs: [NodeConnectionTypes.Main],
 		credentials: [
 			{
 				name: 'pumperlyApi',
@@ -55,12 +57,12 @@ export class Pumperly implements INodeType {
 				type: 'options',
 				noDataExpression: true,
 				options: [
-					{ name: 'Station', value: 'station' },
-					{ name: 'Route', value: 'route' },
-					{ name: 'Stats', value: 'stats' },
 					{ name: 'Config', value: 'config' },
 					{ name: 'Exchange Rate', value: 'exchangeRate' },
 					{ name: 'Geocode', value: 'geocode' },
+					{ name: 'Route', value: 'route' },
+					{ name: 'Station', value: 'station' },
+					{ name: 'Statistic', value: 'stats' },
 				],
 				default: 'station',
 			},
@@ -164,7 +166,7 @@ export class Pumperly implements INodeType {
 				},
 			},
 			{
-				displayName: 'Radius (km)',
+				displayName: 'Radius (Km)',
 				name: 'radius_km',
 				type: 'number',
 				required: true,
@@ -196,9 +198,9 @@ export class Pumperly implements INodeType {
 				displayName: 'Limit',
 				name: 'limit',
 				type: 'number',
-				default: 5,
+				default: 50,
 				typeOptions: { minValue: 1, maxValue: 50 },
-				description: 'Maximum number of stations to return (1 - 50)',
+				description: 'Max number of results to return',
 				displayOptions: {
 					show: { resource: ['station'], operation: ['getNearest'] },
 				},
@@ -293,7 +295,7 @@ export class Pumperly implements INodeType {
 				required: true,
 				default: '{"type":"LineString","coordinates":[[-3.7038,40.4168],[-3.0,39.5],[2.1734,41.3851]]}',
 				description:
-					'GeoJSON LineString geometry of the route, e.g. {{ $json.routes[0].geometry }} from the Calculate operation',
+					'GeoJSON LineString of the route. Map routes[0].geometry from the output of the Calculate operation.',
 				displayOptions: {
 					show: { resource: ['route'], operation: ['getStationsAlongRoute'] },
 				},
@@ -321,7 +323,7 @@ export class Pumperly implements INodeType {
 				},
 			},
 			{
-				displayName: 'Corridor Width (km)',
+				displayName: 'Corridor Width (Km)',
 				name: 'corridorKm',
 				type: 'number',
 				default: 5,

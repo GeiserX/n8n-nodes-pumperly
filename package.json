@@ -28,7 +28,8 @@
 	"scripts": {
 		"build": "tsc && node build-icons.cjs",
 		"test": "vitest run",
-		"prepublishOnly": "npm run build"
+		"prepublishOnly": "npm run build",
+		"lint": "npx -y @n8n/scan-community-package@1.6.1 ."
 	},
 	"files": [
 		"dist"
@@ -51,8 +52,5 @@
 	},
 	"peerDependencies": {
 		"n8n-workflow": "*"
-	},
-	"overrides": {
-		"form-data": "^4.0.6"
 	}
 }
