@@ -48,7 +48,7 @@
 		"@vitest/coverage-v8": "^4.1.5",
 		"n8n-workflow": "^3.6.0",
 		"typescript": "~7.0.2",
-		"vitest": "^4.1.2"
+		"vitest": "^5.1.2"
 	},
 	"peerDependencies": {
 		"n8n-workflow": "*"
