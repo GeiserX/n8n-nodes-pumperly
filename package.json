@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-pumperly",
-	"version": "0.1.1",
+	"version": "0.2.0",
 	"description": "n8n community node for Pumperly — real-time fuel and EV charging price data, station search, and route planning",
 	"keywords": [
 		"n8n-community-node-package",
