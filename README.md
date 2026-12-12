@@ -62,6 +62,12 @@ Works with the public instance at `https://pumperly.com` or any self-hosted Pump
 
 The Pumperly node can be attached as a tool to the n8n **AI Agent** node, so the agent can look up stations and prices on its own.
 
+## Result limits
+
+- **Get by Area** returns at most 20,000 stations. **Get Stations Along Route** returns at most 5,000, keeping the first ones along the route.
+- When more stations matched than the server returned, the output has `truncated: true`. Use a smaller bounding box or a narrower corridor, or branch on the flag with an **If** node.
+- Pumperly servers older than 1.24.0 never report the flag, so there `truncated: false` only means it was not reported. A full 20,000 or 5,000 result from such a server may be incomplete.
+
 ## Credentials
 
 This node connects to the Pumperly public API which requires no authentication. The credential only stores the instance URL:

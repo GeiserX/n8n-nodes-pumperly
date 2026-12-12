@@ -7,6 +7,7 @@ import {
 	setGeocodeBias,
 	setRouteEndpoints,
 	setRouteGeometry,
+	setTruncatedFlag,
 } from '../nodes/Pumperly/GenericFunctions';
 
 const NODE = { name: 'Pumperly', type: 'pumperly', typeVersion: 1, parameters: {} } as any;
@@ -155,5 +156,30 @@ describe('Geocode bias', () => {
 		const lon = desc.properties.find((p) => p.name === 'biasLon')!;
 		expect(lat.routing?.send?.preSend).toEqual([setGeocodeBias]);
 		expect(lon.routing).toBeUndefined();
+	});
+});
+
+describe('Truncation flag', () => {
+	const ctx = singleContext({});
+
+	it('keeps truncated: true from a capped response', async () => {
+		const items = [{ json: { type: 'FeatureCollection', features: [], truncated: true } }];
+		const [out] = await setTruncatedFlag.call(ctx, items as any);
+		expect(out.json).toEqual({ type: 'FeatureCollection', features: [], truncated: true });
+	});
+
+	it('adds truncated: false when the server omits the flag', async () => {
+		const items = [{ json: { type: 'FeatureCollection', features: [] } }];
+		const [out] = await setTruncatedFlag.call(ctx, items as any);
+		expect(out.json.truncated).toBe(false);
+	});
+
+	it('is wired on Get by Area and Get Stations Along Route only', () => {
+		const ops = desc.properties
+			.filter((p) => p.name === 'operation')
+			.flatMap((p) => (p as any).options)
+			.filter((o: any) => o.routing?.output?.postReceive?.includes(setTruncatedFlag))
+			.map((o: any) => o.value);
+		expect(ops).toEqual(['getByArea', 'getStationsAlongRoute']);
 	});
 });

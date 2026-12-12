@@ -1,6 +1,11 @@
 import type { INodeType, INodeTypeDescription } from 'n8n-workflow';
 import { NodeConnectionTypes } from 'n8n-workflow';
-import { setGeocodeBias, setRouteEndpoints, setRouteGeometry } from './GenericFunctions';
+import {
+	setGeocodeBias,
+	setRouteEndpoints,
+	setRouteGeometry,
+	setTruncatedFlag,
+} from './GenericFunctions';
 
 const fuelTypeOptions = [
 	{ name: 'E5 (Gasoline 95)', value: 'E5' },
@@ -78,13 +83,14 @@ export class Pumperly implements INodeType {
 					{
 						name: 'Get by Area',
 						value: 'getByArea',
-						description: 'Get stations within a bounding box',
+						description: 'Get stations within a bounding box (up to 20,000)',
 						action: 'Get stations by area',
 						routing: {
 							request: {
 								method: 'GET',
 								url: '/api/stations',
 							},
+							output: { postReceive: [setTruncatedFlag] },
 						},
 					},
 					{
@@ -232,13 +238,14 @@ export class Pumperly implements INodeType {
 					{
 						name: 'Get Stations Along Route',
 						value: 'getStationsAlongRoute',
-						description: 'Find fuel stations along a route geometry',
+						description: 'Find fuel stations along a route geometry (up to 5,000)',
 						action: 'Get stations along route',
 						routing: {
 							request: {
 								method: 'POST',
 								url: '/api/route-stations',
 							},
+							output: { postReceive: [setTruncatedFlag] },
 						},
 					},
 				],
