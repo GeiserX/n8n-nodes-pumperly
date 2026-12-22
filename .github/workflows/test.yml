@@ -15,7 +15,7 @@ jobs:
       - run: npm run build
       - run: npm run lint
       - run: npx vitest run --coverage
-      - uses: codecov/codecov-action@v7
+      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: coverage/lcov.info
